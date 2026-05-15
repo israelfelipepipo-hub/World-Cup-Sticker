@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Cup 2026 Sticker Tracker</title>
+  <style>
+    :root {
+      /* Light mode: soft gray UI with no black text fill */
+      --bg: #d7dce3;
+      --header: rgba(203, 213, 225, 0.96);
+      --card: rgba(226, 232, 240, 0.94);
+      --card-2: rgba(148, 163, 184, 0.72);
+      --text: #ffffff;
+      --muted: #f8fafc;
+      --primary: #16a34a;
+      --border: rgba(255, 255, 255, 0.72);
+      --field-line: rgba(255, 255, 255, 0.32);
+      --shadow: 0 16px 42px rgba(71, 85, 105, 0.24);
+      --text-stroke: rgba(30, 41, 59, 0.78);
+      --control-text: #ffffff;
+    }
+
+    body.dark {
+      --bg: #07111f;
+      --header: rgba(2, 6, 23, 0.94);
+      --card: rgba(15, 23, 42, 0.9);
+      --card-2: rgba(30, 41, 59, 0.94);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --primary: #22c55e;
+      --border: rgba(255, 255, 255, 0.18);
+      --field-line: rgba(255, 255, 255, 0.09);
+      --shadow: 0 16px 42px rgba(0, 0, 0, 0.34);
+      --text-stroke: rgba(0, 0, 0, 0.88);
+      --control-text: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at center, transparent 0 13%, var(--field-line) 13.2% 13.8%, transparent 14%),
+        linear-gradient(90deg, transparent 0 49.7%, var(--field-line) 49.8% 50.2%, transparent 50.3% 100%),
+        radial-gradient(circle at top left, rgba(148, 163, 184, 0.32), transparent 34%),
+        radial-gradient(circle at top right, rgba(226, 232, 240, 0.28), transparent 28%),
+        var(--bg);
+      background-attachment: fixed;
+      text-shadow:
+        -1px -1px 0 var(--text-stroke),
+         1px -1px 0 var(--text-stroke),
+        -1px  1px 0 var(--text-stroke),
+         1px  1px 0 var(--text-stroke);
+    }
+
+
+
+    body:not(.dark),
+    body:not(.dark) button,
+    body:not(.dark) input,
+    body:not(.dark) select,
+    body:not(.dark) option,
+    body:not(.dark) .stats,
+    body:not(.dark) .empty {
+      color: #ffffff;
+    }
+    button,
+    input,
+    select,
+    option {
+      font-family: inherit;
+      text-shadow:
+        -1px -1px 0 var(--text-stroke),
+         1px -1px 0 var(--text-stroke),
+        -1px  1px 0 var(--text-stroke),
+         1px  1px 0 var(--text-stroke);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 22px 24px 18px;
+      background:
+        linear-gradient(90deg, var(--header), rgba(34, 197, 94, 0.16)),
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,0.035) 18px 19px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(21px, 3vw, 30px);
+      line-height: 1.15;
+      padding-right: 300px;
+    }
+
+    .top-controls {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .language-switcher select,
+    .theme-toggle,
+    nav button,
+    input,
+    select {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--control-text);
+      border-radius: 10px;
+      font-weight: 800;
+    }
+
+    .language-switcher select {
+      min-width: 132px;
+      padding: 9px 10px;
+    }
+
+    .theme-toggle {
+      min-width: 122px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    nav button {
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      background: var(--primary);
+      color: #f8fafc;
+      border-color: var(--primary);
+    }
+
+    .container {
+      width: min(1480px, 100%);
+      margin: auto;
+      padding: 24px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    input,
+    select {
+      padding: 12px;
+      min-width: 230px;
+    }
+
+    .section {
+      margin-bottom: 34px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      background:
+        linear-gradient(135deg, var(--card), rgba(255,255,255,0.04)),
+        repeating-linear-gradient(45deg, transparent 0 18px, rgba(255,255,255,0.035) 18px 19px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: 21px;
+      line-height: 1.2;
+    }
+
+    .album-page .grid,
+    .special-page .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .page-divider {
+      grid-column: 5;
+      grid-row: 1 / span 3;
+      width: 100%;
+      min-height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.08), var(--border), rgba(255,255,255,0.08));
+    }
+
+    .album-title-space {
+      grid-column: 1 / span 2;
+      grid-row: 1;
+      min-height: 128px;
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-weight: 1000;
+      font-size: 18px;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .album-title-space::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--flag-bg, linear-gradient(135deg, #16a34a, #0f172a));
+      opacity: 0.95;
+      z-index: -2;
+    }
+
+    .album-title-space::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(0,0,0,0.15));
+      z-index: -1;
+    }
+
+    .country-code-badge,
+    .country-code-small {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: var(--flag-bg, #111827);
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.26);
+      text-shadow:
+        -1px -1px 0 rgba(0,0,0,0.9),
+         1px -1px 0 rgba(0,0,0,0.9),
+        -1px  1px 0 rgba(0,0,0,0.9),
+         1px  1px 0 rgba(0,0,0,0.9);
+    }
+
+    .country-code-badge {
+      width: 74px;
+      height: 48px;
+      border-radius: 9px;
+      font-size: 18px;
+      font-weight: 1000;
+      letter-spacing: 1.4px;
+    }
+
+    .country-code-small {
+      width: 48px;
+      height: 32px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 1000;
+      letter-spacing: 0.8px;
+      margin-bottom: 5px;
+      flex: 0 0 auto;
+    }
+
+    .sticker {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      aspect-ratio: 63 / 88;
+      min-height: auto;
+      padding: 9px 7px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      color: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.12),
+        0 9px 20px rgba(0,0,0,0.16);
+    }
+
+    .sticker::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      z-index: -2;
+    }
+
+    .sticker::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.52), rgba(15,23,42,0.04)),
+        repeating-linear-gradient(45deg, rgba(15,23,42,0.04) 0 8px, transparent 8px 16px);
+      z-index: -1;
+    }
+
+    .sticker:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      filter: saturate(1.12);
+    }
+
+    .sticker.owned {
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow:
+        inset 0 0 0 3px rgba(255,255,255,0.28),
+        0 0 0 3px rgba(14,165,233,0.28),
+        0 9px 20px rgba(0,0,0,0.18);
+    }
+
+    .sticker.owned::before {
+      background: #0b74d1;
+    }
+
+    .sticker.owned::after {
+      background:
+        linear-gradient(180deg, rgba(56,189,248,0.18), rgba(7,89,133,0.52)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.11) 0 8px, transparent 8px 16px);
+    }
+
+    .sticker.sticker-cc.owned {
+      border-color: #ef4444;
+      box-shadow:
+        inset 0 0 0 3px rgba(255,255,255,0.28),
+        0 0 0 3px rgba(228,30,43,0.28),
+        0 9px 20px rgba(0,0,0,0.18);
+    }
+
+    .sticker.sticker-cc.owned::before {
+      background: #e41e2b;
+    }
+
+    .sticker.sticker-cc.owned::after {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.16), rgba(127,29,29,0.46)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.13) 0 8px, transparent 8px 16px);
+    }
+
+    .sticker-horizontal {
+      aspect-ratio: 63 / 88;
+      align-self: stretch;
+    }
+
+    .sticker-main,
+    .horizontal-sticker-main {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .horizontal-sticker-main {
+      /* A figurinha 13 parece deitada por dentro, mas o botão continua do mesmo tamanho das demais. */
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 8px;
+      row-gap: 3px;
+      align-items: center;
+      justify-items: start;
+      width: 100%;
+      max-height: 66%;
+      margin: auto 0;
+      padding: 8px 7px;
+      border: 2px solid rgba(255,255,255,0.58);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.16);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+    }
+
+    .horizontal-sticker-main .country-code-small {
+      grid-row: 1 / span 2;
+      margin-bottom: 0;
+      width: 42px;
+      height: 28px;
+    }
+
+    .horizontal-sticker-main .code {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .horizontal-sticker-main .name {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 0;
+      font-size: 11.5px;
+      line-height: 1.15;
+      width: 100%;
+    }
+
+    .sticker-horizontal::after {
+      inset: 0;
+      border: 0;
+      border-radius: inherit;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.52), rgba(15,23,42,0.04)),
+        repeating-linear-gradient(45deg, rgba(15,23,42,0.04) 0 8px, transparent 8px 16px);
+      box-shadow: none;
+    }
+
+    .sticker-horizontal.owned::after {
+      background:
+        linear-gradient(90deg, rgba(56,189,248,0.18), rgba(7,89,133,0.52)),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.11) 0 8px, transparent 8px 16px);
+    }
+
+    .code {
+      display: block;
+      font-size: 16px;
+      font-weight: 1000;
+      margin-bottom: 5px;
+      line-height: 1.1;
+    }
+
+    .name {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      color: currentColor;
+      line-height: 1.25;
+      flex: 1;
+      padding: 4px 2px;
+      font-weight: 800;
+    }
+
+    .repeat-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.36);
+      display: none;
+      width: 100%;
+    }
+
+    .sticker.owned .repeat-box {
+      display: block;
+    }
+
+    .repeat-title {
+      font-size: 11px;
+      color: currentColor;
+      margin-bottom: 6px;
+      font-weight: 900;
+    }
+
+    .repeat-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .repeat-controls button {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.65);
+      cursor: pointer;
+      font-weight: 1000;
+      background: rgba(100, 116, 139, 0.92);
+      color: #ffffff;
+    }
+
+    .repeat-count {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 1000;
+      color: currentColor;
+    }
+
+    .empty {
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 14px;
+      font-weight: 800;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 1160px) {
+      .album-page .grid,
+      .special-page .grid {
+        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      h1 {
+        padding-right: 0;
+      }
+
+      .top-controls {
+        position: static;
+        margin-bottom: 14px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .album-page .grid,
+      .special-page .grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      header,
+      .container {
+        padding: 16px;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .album-page .grid,
+      .special-page .grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 10px;
+      }
+
+      .sticker {
+        padding: 8px 6px;
+      }
+
+      .code {
+        font-size: 14px;
+      }
+
+      .name {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body class="dark">
+  <header>
+    <div class="top-controls">
+      <div class="language-switcher">
+        <select id="languageSelect" onchange="setLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="pt">Português</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+      <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">Light mode</button>
+    </div>
+
+    <h1 data-i18n="title">World Cup 2026 Sticker Tracker</h1>
+    <div class="stats">
+      <span id="totalOwned">Stuck: 0</span>
+      <span id="totalRepeated">Duplicates: 0</span>
+      <span id="totalStickers">Total: 0</span>
+    </div>
+    <nav>
+      <button class="active" onclick="changeTab('album', this)" data-i18n="albumTab">Album</button>
+      <button onclick="changeTab('repeated', this)" data-i18n="duplicatesTab">My duplicates</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="albumTab">
+      <div class="toolbar">
+        <input id="searchInput" type="text" data-i18n-placeholder="search" placeholder="Search sticker or team..." oninput="renderAlbum()" />
+        <select id="categoryFilter" onchange="renderAlbum()">
+          <option value="all" data-i18n="allCategories">All categories</option>
+        </select>
+      </div>
+      <div id="album"></div>
+    </section>
+
+    <section id="repeatedTab" class="hidden">
+      <div id="repeatedList"></div>
+    </section>
+  </main>
+
+  <script>
+    const translations = {
+      en: {
+        title: "World Cup 2026 Sticker Tracker",
+        albumTab: "Album",
+        duplicatesTab: "My duplicates",
+        search: "Search sticker or team...",
+        allCategories: "All categories",
+        stuck: "Stuck",
+        duplicates: "Duplicates",
+        total: "Total",
+        sticker: "Sticker",
+        emptyDuplicates: "No duplicate stickers registered.",
+        themeDark: "Dark mode",
+        themeLight: "Light mode"
+      },
+      pt: {
+        title: "Controle de Figurinhas — Copa 2026",
+        albumTab: "Álbum",
+        duplicatesTab: "Minhas repetidas",
+        search: "Buscar figurinha ou seleção...",
+        allCategories: "Todas as categorias",
+        stuck: "Coladas",
+        duplicates: "Repetidas",
+        total: "Total",
+        sticker: "Figurinha",
+        emptyDuplicates: "Nenhuma figurinha repetida cadastrada.",
+        themeDark: "Modo escuro",
+        themeLight: "Modo claro"
+      },
+      es: {
+        title: "Control de Stickers — Copa 2026",
+        albumTab: "Álbum",
+        duplicatesTab: "Mis repetidas",
+        search: "Buscar sticker o selección...",
+        allCategories: "Todas las categorías",
+        stuck: "Pegadas",
+        duplicates: "Repetidas",
+        total: "Total",
+        sticker: "Sticker",
+        emptyDuplicates: "No hay stickers repetidos registrados.",
+        themeDark: "Modo oscuro",
+        themeLight: "Modo claro"
+      },
+      fr: {
+        title: "Suivi des Stickers — Coupe 2026",
+        albumTab: "Album",
+        duplicatesTab: "Mes doubles",
+        search: "Rechercher un sticker ou une équipe...",
+        allCategories: "Toutes les catégories",
+        stuck: "Collés",
+        duplicates: "Doubles",
+        total: "Total",
+        sticker: "Sticker",
+        emptyDuplicates: "Aucun sticker en double enregistré.",
+        themeDark: "Mode sombre",
+        themeLight: "Mode clair"
+      }
+    };
+
+    const groups = [
+      { key: "opening", names: { en: "Opening Page", pt: "Página Inicial", es: "Página Inicial", fr: "Page d’ouverture" }, prefix: "FWC", numbers: ["00", "1", "2", "3", "4", "5", "6", "7", "8"], flag: "linear-gradient(135deg, #009c3b 0 33%, #ffdf00 33% 66%, #002776 66% 100%)" },
+
+      { key: "mexico", names: { en: "Mexico", pt: "México", es: "México", fr: "Mexique" }, prefix: "MEX", numbers: range(1, 20), flag: flagMexico() },
+      { key: "south-africa", names: { en: "South Africa", pt: "África do Sul", es: "Sudáfrica", fr: "Afrique du Sud" }, prefix: "RSA", numbers: range(1, 20), flag: flagSouthAfrica() },
+      { key: "south-korea", names: { en: "South Korea", pt: "Coreia do Sul", es: "Corea del Sur", fr: "Corée du Sud" }, prefix: "KOR", numbers: range(1, 20), flag: flagSouthKorea() },
+      { key: "czech-republic", names: { en: "Czech Republic", pt: "República Tcheca", es: "República Checa", fr: "République tchèque" }, prefix: "CZE", numbers: range(1, 20), flag: flagCzech() },
+
+      { key: "canada", names: { en: "Canada", pt: "Canadá", es: "Canadá", fr: "Canada" }, prefix: "CAN", numbers: range(1, 20), flag: flagCanada() },
+      { key: "bosnia", names: { en: "Bosnia", pt: "Bósnia", es: "Bosnia", fr: "Bosnie" }, prefix: "BIH", numbers: range(1, 20), flag: flagBosnia() },
+      { key: "qatar", names: { en: "Qatar", pt: "Catar", es: "Catar", fr: "Qatar" }, prefix: "QAT", numbers: range(1, 20), flag: flagQatar() },
+      { key: "switzerland", names: { en: "Switzerland", pt: "Suíça", es: "Suiza", fr: "Suisse" }, prefix: "SUI", numbers: range(1, 20), flag: flagSwitzerland() },
+
+      { key: "brazil", names: { en: "Brazil", pt: "Brasil", es: "Brasil", fr: "Brésil" }, prefix: "BRA", numbers: range(1, 20), flag: flagBrazil() },
+      { key: "morocco", names: { en: "Morocco", pt: "Marrocos", es: "Marruecos", fr: "Maroc" }, prefix: "MAR", numbers: range(1, 20), flag: flagMorocco() },
+      { key: "haiti", names: { en: "Haiti", pt: "Haiti", es: "Haití", fr: "Haïti" }, prefix: "HAI", numbers: range(1, 20), flag: flagHaiti() },
+      { key: "scotland", names: { en: "Scotland", pt: "Escócia", es: "Escocia", fr: "Écosse" }, prefix: "SCO", numbers: range(1, 20), flag: flagScotland() },
+
+      { key: "usa", names: { en: "United States", pt: "Estados Unidos", es: "Estados Unidos", fr: "États-Unis" }, prefix: "USA", numbers: range(1, 20), flag: flagUSA() },
+      { key: "paraguay", names: { en: "Paraguay", pt: "Paraguai", es: "Paraguay", fr: "Paraguay" }, prefix: "PAR", numbers: range(1, 20), flag: flagParaguay() },
+      { key: "australia", names: { en: "Australia", pt: "Austrália", es: "Australia", fr: "Australie" }, prefix: "AUS", numbers: range(1, 20), flag: flagAustralia() },
+      { key: "turkey", names: { en: "Turkey", pt: "Turquia", es: "Turquía", fr: "Turquie" }, prefix: "TUR", numbers: range(1, 20), flag: flagTurkey() },
+
+      { key: "germany", names: { en: "Germany", pt: "Alemanha", es: "Alemania", fr: "Allemagne" }, prefix: "GER", numbers: range(1, 20), flag: flagGermany() },
+      { key: "curacao", names: { en: "Curaçao", pt: "Curaçao", es: "Curazao", fr: "Curaçao" }, prefix: "CUW", numbers: range(1, 20), flag: flagCuracao() },
+      { key: "ivory-coast", names: { en: "Ivory Coast", pt: "Costa do Marfim", es: "Costa de Marfil", fr: "Côte d’Ivoire" }, prefix: "CIV", numbers: range(1, 20), flag: flagIvoryCoast() },
+      { key: "ecuador", names: { en: "Ecuador", pt: "Equador", es: "Ecuador", fr: "Équateur" }, prefix: "ECU", numbers: range(1, 20), flag: flagEcuador() },
+
+      { key: "netherlands", names: { en: "Netherlands", pt: "Holanda", es: "Países Bajos", fr: "Pays-Bas" }, prefix: "NED", numbers: range(1, 20), flag: flagNetherlands() },
+      { key: "japan", names: { en: "Japan", pt: "Japão", es: "Japón", fr: "Japon" }, prefix: "JPN", numbers: range(1, 20), flag: flagJapan() },
+      { key: "sweden", names: { en: "Sweden", pt: "Suécia", es: "Suecia", fr: "Suède" }, prefix: "SWE", numbers: range(1, 20), flag: flagSweden() },
+      { key: "tunisia", names: { en: "Tunisia", pt: "Tunísia", es: "Túnez", fr: "Tunisie" }, prefix: "TUN", numbers: range(1, 20), flag: flagTunisia() },
+
+      { key: "belgium", names: { en: "Belgium", pt: "Bélgica", es: "Bélgica", fr: "Belgique" }, prefix: "BEL", numbers: range(1, 20), flag: flagBelgium() },
+      { key: "egypt", names: { en: "Egypt", pt: "Egito", es: "Egipto", fr: "Égypte" }, prefix: "EGY", numbers: range(1, 20), flag: flagEgypt() },
+      { key: "iran", names: { en: "Iran", pt: "Irã", es: "Irán", fr: "Iran" }, prefix: "IRN", numbers: range(1, 20), flag: flagIran() },
+      { key: "new-zealand", names: { en: "New Zealand", pt: "Nova Zelândia", es: "Nueva Zelanda", fr: "Nouvelle-Zélande" }, prefix: "NZL", numbers: range(1, 20), flag: flagNewZealand() },
+
+      { key: "spain", names: { en: "Spain", pt: "Espanha", es: "España", fr: "Espagne" }, prefix: "ESP", numbers: range(1, 20), flag: flagSpain() },
+      { key: "cape-verde", names: { en: "Cape Verde", pt: "Cabo Verde", es: "Cabo Verde", fr: "Cap-Vert" }, prefix: "CPV", numbers: range(1, 20), flag: flagCapeVerde() },
+      { key: "saudi-arabia", names: { en: "Saudi Arabia", pt: "Arábia Saudita", es: "Arabia Saudita", fr: "Arabie saoudite" }, prefix: "KSA", numbers: range(1, 20), flag: flagSaudiArabia() },
+
+      { key: "uruguay", names: { en: "Uruguay", pt: "Uruguai", es: "Uruguay", fr: "Uruguay" }, prefix: "URU", numbers: range(1, 20), flag: flagUruguay() },
+      { key: "france", names: { en: "France", pt: "França", es: "Francia", fr: "France" }, prefix: "FRA", numbers: range(1, 20), flag: flagFrance() },
+      { key: "senegal", names: { en: "Senegal", pt: "Senegal", es: "Senegal", fr: "Sénégal" }, prefix: "SEN", numbers: range(1, 20), flag: flagSenegal() },
+      { key: "iraq", names: { en: "Iraq", pt: "Iraque", es: "Irak", fr: "Irak" }, prefix: "IRQ", numbers: range(1, 20), flag: flagIraq() },
+
+      { key: "norway", names: { en: "Norway", pt: "Noruega", es: "Noruega", fr: "Norvège" }, prefix: "NOR", numbers: range(1, 20), flag: flagNorway() },
+      { key: "argentina", names: { en: "Argentina", pt: "Argentina", es: "Argentina", fr: "Argentine" }, prefix: "ARG", numbers: range(1, 20), flag: flagArgentina() },
+      { key: "algeria", names: { en: "Algeria", pt: "Argélia", es: "Argelia", fr: "Algérie" }, prefix: "ALG", numbers: range(1, 20), flag: flagAlgeria() },
+      { key: "austria", names: { en: "Austria", pt: "Áustria", es: "Austria", fr: "Autriche" }, prefix: "AUT", numbers: range(1, 20), flag: flagAustria() },
+      { key: "jordan", names: { en: "Jordan", pt: "Jordânia", es: "Jordania", fr: "Jordanie" }, prefix: "JOR", numbers: range(1, 20), flag: flagJordan() },
+
+      { key: "portugal", names: { en: "Portugal", pt: "Portugal", es: "Portugal", fr: "Portugal" }, prefix: "POR", numbers: range(1, 20), flag: flagPortugal() },
+      { key: "dr-congo", names: { en: "DR Congo", pt: "Congo", es: "Congo", fr: "Congo" }, prefix: "COD", numbers: range(1, 20), flag: flagDRCongo() },
+      { key: "uzbekistan", names: { en: "Uzbekistan", pt: "Uzbequistão", es: "Uzbekistán", fr: "Ouzbékistan" }, prefix: "UZB", numbers: range(1, 20), flag: flagUzbekistan() },
+      { key: "colombia", names: { en: "Colombia", pt: "Colômbia", es: "Colombia", fr: "Colombie" }, prefix: "COL", numbers: range(1, 20), flag: flagColombia() },
+
+      { key: "england", names: { en: "England", pt: "Inglaterra", es: "Inglaterra", fr: "Angleterre" }, prefix: "ENG", numbers: range(1, 20), flag: flagEngland() },
+      { key: "croatia", names: { en: "Croatia", pt: "Croácia", es: "Croacia", fr: "Croatie" }, prefix: "CRO", numbers: range(1, 20), flag: flagCroatia() },
+      { key: "ghana", names: { en: "Ghana", pt: "Gana", es: "Ghana", fr: "Ghana" }, prefix: "GHA", numbers: range(1, 20), flag: flagGhana() },
+      { key: "panama", names: { en: "Panama", pt: "Panamá", es: "Panamá", fr: "Panama" }, prefix: "PAN", numbers: range(1, 20), flag: flagPanama() },
+
+      { key: "history", names: { en: "FIFA World Cup History", pt: "História da Copa do Mundo FIFA", es: "Historia de la Copa Mundial FIFA", fr: "Histoire de la Coupe du Monde FIFA" }, prefix: "FWC", numbers: range(9, 19), flag: "linear-gradient(135deg, #111827 0 30%, #facc15 30% 58%, #7c2d12 58% 100%)" },
+      { key: "cocacola", names: { en: "Coca-Cola Stickers", pt: "Figurinhas Coca-Cola", es: "Stickers Coca-Cola", fr: "Stickers Coca-Cola" }, prefix: "CC", numbers: range(1, 14), flag: "linear-gradient(135deg, #e41e2b 0 40%, #fff 40% 58%, #e41e2b 58% 100%)" }
+    ];
+
+    const stickers = groups.flatMap(group => group.numbers.map(number => ({
+      id: `${group.prefix}-${number}`,
+      code: `${group.prefix} ${number}`,
+      number: String(number),
+      groupKey: group.key,
+      prefix: group.prefix
+    })));
+
+    let state = JSON.parse(localStorage.getItem("albumCopa2026")) || {};
+    let currentLanguage = localStorage.getItem("albumCopa2026Language") || "en";
+    let currentTheme = localStorage.getItem("albumCopa2026Theme") || "dark";
+
+    function range(start, end) {
+      return Array.from({ length: end - start + 1 }, (_, index) => String(start + index));
+    }
+
+    function t(key) {
+      return translations[currentLanguage]?.[key] || translations.en[key] || key;
+    }
+
+    function getGroupByKey(key) {
+      return groups.find(group => group.key === key);
+    }
+
+    function groupName(group) {
+      return group.names[currentLanguage] || group.names.en;
+    }
+
+    function stickerGroup(sticker) {
+      return getGroupByKey(sticker.groupKey);
+    }
+
+    function stickerLabel(sticker) {
+      const group = stickerGroup(sticker);
+      return `${groupName(group)} — ${t("sticker")} ${sticker.number}`;
+    }
+
+    function codeBadge(group, className = "country-code-badge") {
+      return `<span class="${className}">${group.prefix}</span>`;
+    }
+
+    function isTeamPage(group) {
+      return group.numbers.length === 20;
+    }
+
+    function albumPositionStyle(numberText) {
+      const position = Number(numberText);
+      const layout = {
+        1:  { column: 3, row: 1 },
+        2:  { column: 4, row: 1 },
+        11: { column: 6, row: 1 },
+        12: { column: 7, row: 1 },
+        13: { column: 8, row: 1, horizontal: true },
+
+        3:  { column: 1, row: 2 },
+        4:  { column: 2, row: 2 },
+        5:  { column: 3, row: 2 },
+        6:  { column: 4, row: 2 },
+        14: { column: 6, row: 2 },
+        15: { column: 7, row: 2 },
+        16: { column: 8, row: 2 },
+        17: { column: 9, row: 2 },
+
+        7:  { column: 1, row: 3 },
+        8:  { column: 2, row: 3 },
+        9:  { column: 3, row: 3 },
+        10: { column: 4, row: 3 },
+        18: { column: 7, row: 3 },
+        19: { column: 8, row: 3 },
+        20: { column: 9, row: 3 }
+      };
+
+      return layout[position] || null;
+    }
+
+    function applyAlbumPosition(element, sticker) {
+      const style = albumPositionStyle(sticker.number);
+      if (!style) return;
+
+      element.style.gridColumn = String(style.column);
+      element.style.gridRow = String(style.row);
+      if (style.horizontal) element.classList.add("sticker-horizontal");
+    }
+
+    function save() {
+      localStorage.setItem("albumCopa2026", JSON.stringify(state));
+      updateStats();
+    }
+
+    function setupFilters() {
+      const select = document.getElementById("categoryFilter");
+      select.innerHTML = `<option value="all" data-i18n="allCategories">${t("allCategories")}</option>`;
+
+      groups.forEach(group => {
+        const option = document.createElement("option");
+        option.value = group.key;
+        option.textContent = groupName(group);
+        select.appendChild(option);
+      });
+    }
+
+    function abstractBackground(group) {
+      const primaryColors = {
+        FWC: "#0f766e",
+        CC: "#e41e2b",
+
+        MEX: "#006847",
+        RSA: "#007a4d",
+        KOR: "#cd2e3a",
+        CZE: "#11457e",
+
+        CAN: "#d52b1e",
+        BIH: "#002f6c",
+        QAT: "#8a1538",
+        SUI: "#d52b1e",
+
+        BRA: "#009c3b",
+        MAR: "#c1272d",
+        HAI: "#00209f",
+        SCO: "#005eb8",
+
+        USA: "#3c3b6e",
+        PAR: "#d52b1e",
+        AUS: "#012169",
+        TUR: "#e30a17",
+
+        GER: "#000000",
+        CUW: "#002b7f",
+        CIV: "#f77f00",
+        ECU: "#ffdd00",
+
+        NED: "#ae1c28",
+        JPN: "#bc002d",
+        SWE: "#006aa7",
+        TUN: "#e70013",
+
+        BEL: "#000000",
+        EGY: "#ce1126",
+        IRN: "#239f40",
+        NZL: "#00247d",
+
+        ESP: "#aa151b",
+        CPV: "#003893",
+        KSA: "#006c35",
+
+        URU: "#0038a8",
+        FRA: "#0055a4",
+        SEN: "#00853f",
+        IRQ: "#ce1126",
+
+        NOR: "#ba0c2f",
+        ARG: "#74acdf",
+        ALG: "#006233",
+        AUT: "#ed2939",
+        JOR: "#ce1126",
+
+        POR: "#006600",
+        COD: "#007fff",
+        UZB: "#1eb5e5",
+        COL: "#fcd116",
+
+        ENG: "#cf142b",
+        CRO: "#ff0000",
+        GHA: "#ce1126",
+        PAN: "#005293"
+      };
+
+      return primaryColors[group.prefix] || "#16a34a";
+    }
+
+    function setFlagBackground(element, group) {
+      element.style.setProperty("--flag-bg", abstractBackground(group));
+    }
+
+    function createStickerElement(sticker, pageClass, asButton = true) {
+      const group = stickerGroup(sticker);
+      const item = state[sticker.id] || { owned: false, repeated: 0 };
+      const element = document.createElement("div");
+      element.className = `sticker sticker-${group.prefix.toLowerCase()} ${item.owned ? "owned" : ""}`;
+      setFlagBackground(element, group);
+
+
+      if (asButton) {
+        element.setAttribute("role", "button");
+        element.tabIndex = 0;
+        element.onclick = () => toggleOwned(sticker.id);
+        element.onkeydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleOwned(sticker.id);
+          }
+        };
+      }
+
+      const mainClass = "sticker-main";
+      element.innerHTML = `
+        <div class="${mainClass}">
+          ${codeBadge(group, "country-code-small")}
+          <span class="code">${sticker.code}</span>
+          <span class="name">${stickerLabel(sticker)}</span>
+        </div>
+        <div class="repeat-box" onclick="event.stopPropagation()">
+          <div class="repeat-title">${t("duplicates")}</div>
+          <div class="repeat-controls">
+            <button onclick="changeRepeated('${sticker.id}', -1)">−</button>
+            <span class="repeat-count">${item.repeated || 0}</span>
+            <button onclick="changeRepeated('${sticker.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+
+      return element;
+    }
+
+    function renderAlbum() {
+      const album = document.getElementById("album");
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const category = document.getElementById("categoryFilter").value;
+      album.innerHTML = "";
+
+      groups.forEach(group => {
+        if (category !== "all" && category !== group.key) return;
+
+        const filtered = stickers.filter(sticker => {
+          const stickerGroupData = stickerGroup(sticker);
+          const translatedName = groupName(stickerGroupData).toLowerCase();
+          const matchGroup = sticker.groupKey === group.key;
+          const matchSearch = !search ||
+            sticker.code.toLowerCase().includes(search) ||
+            sticker.prefix.toLowerCase().includes(search) ||
+            translatedName.includes(search) ||
+            stickerGroupData.names.pt.toLowerCase().includes(search) ||
+            stickerGroupData.names.en.toLowerCase().includes(search) ||
+            stickerGroupData.names.es.toLowerCase().includes(search) ||
+            stickerGroupData.names.fr.toLowerCase().includes(search);
+
+          return matchGroup && matchSearch;
+        });
+
+        if (!filtered.length) return;
+
+        const section = document.createElement("section");
+        const pageClass = isTeamPage(group) ? "album-page" : "special-page";
+        section.className = `section ${pageClass}`;
+        setFlagBackground(section, group);
+        section.innerHTML = `<h2>${codeBadge(group)} <span>${groupName(group)}</span></h2><div class="grid"></div>`;
+        const grid = section.querySelector(".grid");
+
+        filtered.forEach(sticker => {
+          grid.appendChild(createStickerElement(sticker, pageClass, true));
+        });
+
+        album.appendChild(section);
+      });
+    }
+
+    function toggleOwned(id) {
+      const current = state[id] || { owned: false, repeated: 0 };
+      current.owned = !current.owned;
+      if (!current.owned) current.repeated = 0;
+      state[id] = current;
+      save();
+      renderAlbum();
+      renderRepeated();
+    }
+
+    function changeRepeated(id, amount) {
+      const current = state[id] || { owned: true, repeated: 0 };
+      current.owned = true;
+      current.repeated = Math.max(0, (current.repeated || 0) + amount);
+      state[id] = current;
+      save();
+      renderAlbum();
+      renderRepeated();
+    }
+
+    function renderRepeated() {
+      const repeatedList = document.getElementById("repeatedList");
+      repeatedList.innerHTML = "";
+
+      const repeated = stickers.filter(sticker => (state[sticker.id]?.repeated || 0) > 0);
+
+      if (!repeated.length) {
+        repeatedList.innerHTML = `<div class="empty">${t("emptyDuplicates")}</div>`;
+        return;
+      }
+
+      groups.forEach(group => {
+        const items = repeated.filter(sticker => sticker.groupKey === group.key);
+        if (!items.length) return;
+
+        const section = document.createElement("section");
+        const pageClass = isTeamPage(group) ? "album-page" : "special-page";
+        section.className = `section ${pageClass}`;
+        setFlagBackground(section, group);
+        section.innerHTML = `<h2>${codeBadge(group)} <span>${groupName(group)}</span></h2><div class="grid"></div>`;
+        const grid = section.querySelector(".grid");
+
+        items.forEach(sticker => {
+          grid.appendChild(createStickerElement(sticker, pageClass, false));
+        });
+
+        repeatedList.appendChild(section);
+      });
+    }
+
+    function updateStats() {
+      const owned = stickers.filter(sticker => state[sticker.id]?.owned).length;
+      const repeated = stickers.reduce((sum, sticker) => sum + (state[sticker.id]?.repeated || 0), 0);
+
+      document.getElementById("totalOwned").textContent = `${t("stuck")}: ${owned}`;
+      document.getElementById("totalRepeated").textContent = `${t("duplicates")}: ${repeated}`;
+      document.getElementById("totalStickers").textContent = `${t("total")}: ${stickers.length}`;
+    }
+
+    function changeTab(tab, button) {
+      document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+
+      document.getElementById("albumTab").classList.toggle("hidden", tab !== "album");
+      document.getElementById("repeatedTab").classList.toggle("hidden", tab !== "repeated");
+
+      if (tab === "repeated") renderRepeated();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLanguage === "pt" ? "pt-BR" : currentLanguage;
+      document.getElementById("languageSelect").value = currentLanguage;
+
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        element.textContent = t(element.dataset.i18n);
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+        element.placeholder = t(element.dataset.i18nPlaceholder);
+      });
+
+      setupFilters();
+      updateStats();
+      renderAlbum();
+      renderRepeated();
+      applyTheme();
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language;
+      localStorage.setItem("albumCopa2026Language", language);
+      applyLanguage();
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", currentTheme === "dark");
+      const themeButton = document.getElementById("themeToggle");
+      if (themeButton) {
+        themeButton.textContent = currentTheme === "dark" ? t("themeLight") : t("themeDark");
+      }
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      localStorage.setItem("albumCopa2026Theme", currentTheme);
+      applyTheme();
+    }
+
+    function countryTheme(...colors) {
+      const primary = colors.find(Boolean) || "#16a34a";
+      return primary;
+    }
+
+    function flagHorizontal(a, b, c) { return countryTheme(a, b, c); }
+    function flagVertical(a, b, c) { return countryTheme(a, b, c); }
+
+    function flagGermany() { return countryTheme("#000000", "#dd0000", "#ffce00"); }
+    function flagArgentina() { return countryTheme("#74acdf", "#ffffff", "#74acdf"); }
+    function flagAustria() { return countryTheme("#ed2939", "#ffffff", "#ed2939"); }
+    function flagBelgium() { return countryTheme("#000000", "#fae042", "#ed2939"); }
+    function flagColombia() { return countryTheme("#fcd116", "#003893", "#ce1126"); }
+    function flagFrance() { return countryTheme("#0055a4", "#ffffff", "#ef4135"); }
+    function flagGhana() { return countryTheme("#ce1126", "#fcd116", "#006b3f", "#111111"); }
+    function flagHaiti() { return countryTheme("#00209f", "#d21034", "#ffffff"); }
+    function flagIvoryCoast() { return countryTheme("#f77f00", "#ffffff", "#009e60"); }
+    function flagNetherlands() { return countryTheme("#ae1c28", "#ffffff", "#21468b"); }
+    function flagParaguay() { return countryTheme("#d52b1e", "#ffffff", "#0038a8"); }
+    function flagPortugal() { return countryTheme("#006600", "#ff0000", "#ffcc00"); }
+    function flagSenegal() { return countryTheme("#00853f", "#fdef42", "#e31b23"); }
+    function flagSpain() { return countryTheme("#aa151b", "#f1bf00", "#aa151b"); }
+    function flagEgypt() { return countryTheme("#ce1126", "#ffffff", "#000000"); }
+    function flagIraq() { return countryTheme("#ce1126", "#ffffff", "#000000", "#239f40"); }
+    function flagIran() { return countryTheme("#239f40", "#ffffff", "#da0000"); }
+    function flagMexico() { return countryTheme("#006847", "#ffffff", "#ce1126"); }
+    function flagCroatia() { return countryTheme("#ff0000", "#ffffff", "#171796"); }
+    function flagUruguay() { return countryTheme("#ffffff", "#0038a8", "#fcd116"); }
+    function flagBrazil() { return countryTheme("#009c3b", "#ffdf00", "#002776"); }
+    function flagSouthAfrica() { return countryTheme("#007a4d", "#ffb612", "#de3831", "#002395"); }
+    function flagSouthKorea() { return countryTheme("#ffffff", "#cd2e3a", "#0047a0", "#111111"); }
+    function flagCzech() { return countryTheme("#11457e", "#ffffff", "#d7141a"); }
+    function flagCanada() { return countryTheme("#d52b1e", "#ffffff", "#d52b1e"); }
+    function flagBosnia() { return countryTheme("#002f6c", "#fcd116", "#ffffff"); }
+    function flagQatar() { return countryTheme("#8a1538", "#ffffff", "#8a1538"); }
+    function flagSwitzerland() { return countryTheme("#d52b1e", "#ffffff", "#d52b1e"); }
+    function flagMorocco() { return countryTheme("#c1272d", "#006233", "#c1272d"); }
+    function flagScotland() { return countryTheme("#005eb8", "#ffffff", "#005eb8"); }
+    function flagUSA() { return countryTheme("#3c3b6e", "#b22234", "#ffffff"); }
+    function flagAustralia() { return countryTheme("#012169", "#ffffff", "#c8102e"); }
+    function flagTurkey() { return countryTheme("#e30a17", "#ffffff", "#e30a17"); }
+    function flagCuracao() { return countryTheme("#002b7f", "#f9e814", "#ffffff"); }
+    function flagEcuador() { return countryTheme("#ffdd00", "#034ea2", "#ed1c24"); }
+    function flagJapan() { return countryTheme("#ffffff", "#bc002d", "#ffffff"); }
+    function flagSweden() { return countryTheme("#006aa7", "#fecc00", "#006aa7"); }
+    function flagTunisia() { return countryTheme("#e70013", "#ffffff", "#e70013"); }
+    function flagAlgeria() { return countryTheme("#006233", "#ffffff", "#d21034"); }
+    function flagNewZealand() { return countryTheme("#00247d", "#cc142b", "#ffffff"); }
+    function flagCapeVerde() { return countryTheme("#003893", "#ffffff", "#cf2027", "#f7d116"); }
+    function flagSaudiArabia() { return countryTheme("#006c35", "#ffffff", "#006c35"); }
+    function flagNorway() { return countryTheme("#ba0c2f", "#ffffff", "#00205b"); }
+    function flagJordan() { return countryTheme("#ce1126", "#000000", "#ffffff", "#007a3d"); }
+    function flagDRCongo() { return countryTheme("#007fff", "#f7d618", "#ce1021"); }
+    function flagUzbekistan() { return countryTheme("#1eb5e5", "#ffffff", "#ce1126", "#009739"); }
+    function flagEngland() { return countryTheme("#ffffff", "#cf142b", "#ffffff"); }
+    function flagPanama() { return countryTheme("#ffffff", "#005293", "#d21034"); }
+
+    applyTheme();
+    applyLanguage();
+  </script>
+</body>
+</html>
